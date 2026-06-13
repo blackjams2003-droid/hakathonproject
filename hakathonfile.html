@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape the Lost School | AI EdTech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root{--bg:#080c14;--fg:#e2e8f0;--muted:#64748b;--accent:#00e5a0;--card:#0f1520;--border:#1a2236}
+        body{background:var(--bg);font-family:'Space Grotesk',sans-serif;color:var(--fg);overflow-x:hidden;margin:0;min-height:100vh}
+        .font-pixel{font-family:'Silkscreen',cursive}
+        .glitch{position:relative;display:inline-block}
+        .glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+        .glitch::before{color:#00e5a0;animation:g1 3s infinite linear alternate-reverse;clip-path:polygon(0 0,100% 0,100% 33%,0 33%)}
+        .glitch::after{color:#ff3c5f;animation:g2 3s infinite linear alternate-reverse;clip-path:polygon(0 67%,100% 67%,100% 100%,0 100%)}
+        @keyframes g1{0%{transform:translate(0)}20%{transform:translate(-3px,3px)}40%{transform:translate(-3px,-3px)}60%{transform:translate(3px,3px)}80%{transform:translate(3px,-3px)}100%{transform:translate(0)}}
+        @keyframes g2{0%{transform:translate(0)}20%{transform:translate(3px,-3px)}40%{transform:translate(3px,3px)}60%{transform:translate(-3px,-3px)}80%{transform:translate(-3px,3px)}100%{transform:translate(0)}}
+        .scanlines::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);pointer-events:none;z-index:9999}
+        .bg-particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;overflow:hidden}
+        .bg-particles span{position:absolute;width:3px;height:3px;background:var(--accent);border-radius:50%;opacity:.15;animation:floatUp linear infinite}
+        @keyframes floatUp{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:.2}90%{opacity:.2}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+        .glow-blob{position:fixed;border-radius:50%;filter:blur(120px);opacity:.06;pointer-events:none;z-index:0;animation:blobDrift 20s ease-in-out infinite alternate}
+        @keyframes blobDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-40px) scale(1.1)}100%{transform:translate(-20px,30px) scale(.9)}}
+        .fade-in{animation:fi .5s ease forwards}.slide-in-right{animation:sir .4s ease forwards}.scale-in{animation:si .4s ease forwards}.shake{animation:shake .4s ease}.screen-enter{animation:screenIn .4s ease forwards}
+        @keyframes fi{from{opacity:0}to{opacity:1}}@keyframes sir{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}@keyframes si{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}@keyframes screenIn{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+        .stagger>*{opacity:0;animation:fiu .5s ease forwards}.stagger>:nth-child(1){animation-delay:.06s}.stagger>:nth-child(2){animation-delay:.12s}.stagger>:nth-child(3){animation-delay:.18s}.stagger>:nth-child(4){animation-delay:.24s}
+        @keyframes fiu{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        .timer-bar{transition:width 1s linear}
+        .pulse-rescue{animation:pr 2s infinite}@keyframes pr{0%{box-shadow:0 0 0 0 rgba(255,60,95,.6)}70%{box-shadow:0 0 0 14px rgba(255,60,95,0)}100%{box-shadow:0 0 0 0 rgba(255,60,95,0)}}
+        .glow-btn{box-shadow:0 0 20px rgba(0,229,160,.25),0 0 60px rgba(0,229,160,.08);transition:all .3s ease}.glow-btn:hover{box-shadow:0 0 30px rgba(0,229,160,.45),0 0 80px rgba(0,229,160,.15);transform:translateY(-2px)}.glow-btn:active{transform:translateY(0) scale(.97)}
+        .option-btn{transition:all .2s ease}.option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(0,229,160,.06);transform:translateY(-1px)}.option-btn:active:not(:disabled){transform:scale(.97)}
+        .chamber-card{transition:all .3s ease}.chamber-card:hover{transform:translateY(-8px) scale(1.02)}.chamber-card:active{transform:scale(.97)}
+        .hint-slide{animation:hs .3s ease forwards;overflow:hidden}@keyframes hs{from{opacity:0;max-height:0}to{opacity:1;max-height:120px}}
+        .ping-dot{animation:pd 1.5s cubic-bezier(0,0,.2,1) infinite}@keyframes pd{75%,100%{transform:scale(2);opacity:0}}
+        .float-icon{animation:floatIcon 3s ease-in-out infinite}@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .planet-float{animation:pFloat 4s ease-in-out infinite}
+        @keyframes pFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .planet-click:hover .p-body{filter:brightness(1.25);transform:scale(1.08)}.planet-click{cursor:pointer}
+        .hard-blob{animation:morphBlob 8s ease-in-out infinite}@keyframes morphBlob{0%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}50%{border-radius:30% 60% 70% 40%/50% 60% 30% 60%}100%{border-radius:60% 40% 30% 70%/60% 30% 70% 40%}}
+        .orbit-moon{position:absolute;top:50%;left:50%;border-radius:50%;animation:orbitSpin 6s linear infinite;pointer-events:none}@keyframes orbitSpin{from{transform:rotate(0deg) translateX(48px) rotate(0deg)}to{transform:rotate(360deg) translateX(48px) rotate(-360deg)}}
+        .astro-inner{animation:astroBob 2.5s ease-in-out infinite}
+        @keyframes astroBob{0%,100%{transform:translate(-50%,30px) rotate(-5deg)}50%{transform:translate(-50%,22px) rotate(5deg)}}
+        .shooting-star{position:absolute;height:2px;background:linear-gradient(to right,rgba(255,255,255,0),rgba(255,255,255,.7));border-radius:2px;animation:shoot 4s ease-in-out infinite;pointer-events:none}@keyframes shoot{0%{transform:translateX(0) translateY(0);opacity:0}10%{opacity:1}30%{transform:translateX(200px) translateY(100px);opacity:0}100%{opacity:0}}
+        .map-star{position:absolute;width:2px;height:2px;background:#fff;borderRadius:50%;animation:twinkle 3s ease-in-out infinite}@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.7}}
+        .memory-card-glow{box-shadow:0 0 15px rgba(251,146,60,.25);transition:all .3s ease}
+        .memorize-pulse{animation:mp 1s infinite}@keyframes mp{0%{transform:scale(1);opacity:1}50%{transform:scale(1.1);opacity:.8}100%{transform:scale(1);opacity:1}}
+        
+        /* Black Hole Animations */
+        .bh-spin { animation: bhSpin 1s linear infinite; }
+        @keyframes bhSpin { 100% { transform: rotateX(75deg) rotateZ(360deg); } }
+        .bh-form { animation: bhForm 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes bhForm { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .astro-suck { animation: suckIn 1.2s cubic-bezier(0.6, 0, 1, 1) forwards; }
+        @keyframes suckIn { 0% { transform: translate(-50%, 30px) scale(1); opacity: 1; } 100% { transform: translate(-50%, -80px) scale(0); opacity: 0; } }
+        
+        /* Enhanced Warp Flash */
+        .warp-overlay { position: fixed; inset: 0; z-index: 999; pointer-events: none; animation: warpFlash 1.5s ease-in-out forwards; }
+        @keyframes warpFlash { 0% { background: rgba(255,255,255,0); } 30% { background: rgba(255,255,255,0.95); } 60% { background: rgba(0,0,0,1); } 100% { background: rgba(0,0,0,0); } }
+
+        .horizontal-scroll{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+        .horizontal-scroll::-webkit-scrollbar{height:6px}
+        .horizontal-scroll::-webkit-scrollbar-track{background:transparent}
+        .horizontal-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+        ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+        @media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation:none!important;transition:none!important}.fade-in,.slide-in-right,.scale-in,.stagger>*,.screen-enter,.screen-enter *{opacity:1!important;transform:none!important}}
+    </style>
+</head>
+<body class="scanlines">
+    <div class="glow-blob" style="width:500px;height:500px;background:#00e5a0;top:-10%;left:-5%"></div>
+    <div class="glow-blob" style="width:400px;height:400px;background:#f97316;bottom:-10%;right:-5%;animation-delay:-7s"></div>
+    <div class="bg-particles" id="particles"></div>
+    <div id="root" style="position:relative;z-index:1"></div>
+    <script>(function(){var c=document.getElementById('particles');for(var i=0;i<25;i++){var s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.animationDuration=(8+Math.random()*15)+'s';s.style.animationDelay=Math.random()*10+'s';var sz=(2+Math.random()*3)+'px';s.style.width=sz;s.style.height=sz;c.appendChild(s)}})();</script>
+    <script type="text/babel">
+const{useState,useEffect,useRef,createContext,useContext}=React;
+const roomConfig={math:{name:"Math Chamber",icon:"fa-square-root-variable",accent:"#06b6d4"},science:{name:"Science Chamber",icon:"fa-flask",accent:"#22c55e"},english:{name:"English Chamber",icon:"fa-book-open",accent:"#f59e0b"},computer:{name:"Computer Chamber",icon:"fa-microchip",accent:"#f43f5e"}};
+const nextChamberMap = { math: 'science', science: 'english', english: 'computer' };
+const levelConfigs=[{diff:"easy",time:20,points:50},{diff:"easy",time:20,points:50},{diff:"medium",time:15,points:100},{diff:"medium",time:15,points:100},{diff:"hard",time:10,points:200},{diff:"hard",time:10,points:200}];
+
+const planetPos=[
+    {x:8,  y:40},
+    {x:25, y:58},
+    {x:42, y:40},
+    {x:59, y:58},
+    {x:76, y:40},
+    {x:93, y:58}
+];
+
+const gradMap={
+    math:['radial-gradient(circle at 30% 30%,#a5f3fc,#22d3ee,#0891b2)','radial-gradient(circle at 30% 30%,#67e8f9,#06b6d4,#0e7490)','radial-gradient(circle at 30% 30%,#22d3ee,#0891b2,#155e75)','radial-gradient(circle at 30% 30%,#06b6d4,#0e7490,#164e63)','radial-gradient(circle at 30% 30%,#0891b2,#155e75,#083344)','radial-gradient(circle at 30% 30%,#0e7490,#164e63,#051a2a)'],
+    science:['radial-gradient(circle at 30% 30%,#bbf7d0,#4ade80,#16a34a)','radial-gradient(circle at 30% 30%,#86efac,#22c55e,#15803d)','radial-gradient(circle at 30% 30%,#4ade80,#16a34a,#166534)','radial-gradient(circle at 30% 30%,#22c55e,#15803d,#14532d)','radial-gradient(circle at 30% 30%,#16a34a,#166534,#052e16)','radial-gradient(circle at 30% 30%,#15803d,#14532d,#022c22)'],
+    english:['radial-gradient(circle at 30% 30%,#fef08a,#facc15,#ca8a04)','radial-gradient(circle at 30% 30%,#fde047,#eab308,#a16207)','radial-gradient(circle at 30% 30%,#facc15,#ca8a04,#854d0e)','radial-gradient(circle at 30% 30%,#eab308,#a16207,#713f12)','radial-gradient(circle at 30% 30%,#ca8a04,#854d0e,#422006)','radial-gradient(circle at 30% 30%,#a16207,#713f12,#350d03)'],
+    computer:['radial-gradient(circle at 30% 30%,#fecdd3,#fb7185,#e11d48)','radial-gradient(circle at 30% 30%,#fda4af,#f43f5e,#be123c)','radial-gradient(circle at 30% 30%,#fb7185,#e11d48,#9f1239)','radial-gradient(circle at 30% 30%,#f43f5e,#be123c,#881337)','radial-gradient(circle at 30% 30%,#e11d48,#9f1239,#4c0519)','radial-gradient(circle at 30% 30%,#be123c,#881337,#2d0411)']
+};
+const texMap={math:'repeating-linear-gradient(0deg, rgba(255,255,255,0.1) 0px, transparent 1px, transparent 10px), repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0px, transparent 1px, transparent 10px)',science:'repeating-linear-gradient(180deg, rgba(255,255,255,0.2) 0px, transparent 3px, transparent 7px, rgba(0,0,0,0.2) 9px, transparent 11px, transparent 16px)',english:'repeating-linear-gradient(180deg, rgba(255,255,255,0.15) 0px, transparent 4px, transparent 10px, rgba(0,0,0,0.1) 12px, transparent 14px, transparent 20px)',computer:'radial-gradient(circle, rgba(255,255,255,0.25) 1px, transparent 1px)'};
+const texSize={math:'10px 10px',science:'100% 16px',english:'100% 20px',computer:'8px 8px'};
+const craterMap = [[],[{t:55, l:65, s:18}],[{t:60, l:25, s:22}, {t:30, l:70, s:14}],[{t:25, l:45, s:20}, {t:70, l:60, s:16}],[{t:50, l:50, s:28}],[{t:20, l:60, s:16}, {t:65, l:30, s:20}, {t:40, l:80, s:12}]];
+const Q={math:[{round:{decode:{q:"If A=1,B=2... Decode: 1+1=?",options:["AB","BA","AC","AA"],answer:"AB",hint:"A=1, B=2."},logic:{q:"Is 6 odd or even?",options:["Odd","Even","Both","Neither"],answer:"Even",hint:"6 divides by 2."},unscramble:{q:"Unscramble: DDO",options:["Odd","Duo","Doe"],answer:"Odd",hint:"Opposite of even."}}},{round:{decode:{q:"Decode: 3+2=?",options:["EC","CE","ED","DC"],answer:"EC",hint:"E=5, C=3."},logic:{q:"Half of 10?",options:["5","3","10","2"],answer:"5",hint:"Divide by 2."},unscramble:{q:"IXS",options:["Six","Sax","Fix"],answer:"Six",hint:"After five."}}},{round:{decode:{q:"Pattern: 2,6,12,20,?",options:["28","30","26","24"],answer:"30",hint:"Gaps +4,+6,+8, next +10."},logic:{q:"Odd one out: 2,4,6,9,8",options:["6","8","9","2"],answer:"9",hint:"Not even."},unscramble:{q:"EEVN",options:["Even","Ever","Nine"],answer:"Even",hint:"Divisible by 2."}}},{round:{decode:{q:"Area of rectangle 5x4?",options:["18","20","9","25"],answer:"20",hint:"L x W."},logic:{q:"If area=20, length=5, width=?",options:["4","5","10","15"],answer:"4",hint:"Area / length."},unscramble:{q:"ERCTANGLE",options:["Rectangle","Triangle","Circle"],answer:"Rectangle",hint:"4 right angles."}}},{round:{decode:{q:"If 5=E,10=J,15=O... 20=?",options:["U","T","S","V"],answer:"T",hint:"T=20."},logic:{q:"3x=15, x=?",options:["3","5","12","15"],answer:"5",hint:"Divide by 3."},unscramble:{q:"LAMGERA",options:["Algebra","Grammar","Armada"],answer:"Algebra",hint:"Letters for numbers."}}},{round:{decode:{q:"Next prime after 7?",options:["8","9","11","13"],answer:"11",hint:"8,9,10 are divisible."},logic:{q:"2n+3=11, n=?",options:["3","4","5","7"],answer:"4",hint:"11-3=8, 8/2=4."},unscramble:{q:"GEOTRYMEN",options:["Geometry","Momentum","Energy"],answer:"Geometry",hint:"Shapes and space."}}}],science:[{questions:[{q:"What gas do plants absorb?",options:["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"],answer:"Carbon Dioxide",hint:"We breathe it out."},{q:"What force keeps us down?",options:["Magnetism","Friction","Gravity","Inertia"],answer:"Gravity",hint:"Pulls things down."}]},{questions:[{q:"H2O is commonly known as?",options:["Salt","Water","Oxygen","Sugar"],answer:"Water",hint:"2 hydrogen, 1 oxygen."},{q:"Closest planet to the sun?",options:["Venus","Earth","Mercury","Mars"],answer:"Mercury",hint:"Smallest planet."}]},{questions:[{q:"What organ pumps blood?",options:["Brain","Lungs","Heart","Liver"],answer:"Heart",hint:"Beats in your chest."},{q:"What is photosynthesis?",options:["Eating","Making food from sunlight","Breathing","Growing"],answer:"Making food from sunlight",hint:"Plants do this."}]},{questions:[{q:"What causes ocean tides?",options:["Wind","Moon's gravity","Rotation","Fish"],answer:"Moon's gravity",hint:"Orbits Earth."},{q:"Boiling point of water?",options:["50C","75C","100C","200C"],answer:"100C",hint:"Standard pressure."}]},{questions:[{q:"Chemical symbol for Iron?",options:["Ir","Fe","In","Au"],answer:"Fe",hint:"Latin Ferrum."},{q:"Powerhouse of the cell?",options:["Nucleus","Ribosome","Mitochondria","Golgi"],answer:"Mitochondria",hint:"Produces ATP."}]},{questions:[{q:"DNA stands for?",options:["Deoxyribonucleic Acid","Dynamic Nuclear Atom","Digital Nucleic Acid","Dark Nebula Array"],answer:"Deoxyribonucleic Acid",hint:"Genetic info."},{q:"Bones in adult body?",options:["186","206","226","256"],answer:"206",hint:"Babies have more."}]}],english:[{questions:[{q:"Past tense of 'Go'?",options:["Goed","Went","Going","Gone"],answer:"Went",hint:"Starts with W."},{q:"Synonym of 'Happy'?",options:["Sad","Angry","Joyful","Tired"],answer:"Joyful",hint:"Starts with J."}]},{questions:[{q:"Plural of 'Mouse'?",options:["Mouses","Mice","Meese","Mouse"],answer:"Mice",hint:"Irregular plural."},{q:"Opposite of 'Hot'?",options:["Warm","Cold","Spicy","Cool"],answer:"Cold",hint:"Low temperature."}]},{questions:[{q:"Plural of 'Child'?",options:["Childs","Children","Childes","Childrens"],answer:"Children",hint:"No 's' at end."},{q:"Antonym of 'Ancient'?",options:["Old","Modern","Classic","Historic"],answer:"Modern",hint:"Opposite of old."}]},{questions:[{q:"What is an adverb?",options:["Naming word","Action word","Describes verbs","Joining word"],answer:"Describes verbs",hint:"Often ends in -ly."},{q:"End mark for a question?",options:["Period","Comma","Question Mark","Exclamation"],answer:"Question Mark",hint:"Looks like: ?"}]},{questions:[{q:"What is a metaphor?",options:["Using like/as","Direct comparison","Sound word","Exaggeration"],answer:"Direct comparison",hint:"'Time is money'."},{q:"Adverb in: She sang beautifully",options:["She","Sang","Beautifully","None"],answer:"Beautifully",hint:"How she sang."}]},{questions:[{q:"Passive of 'The cat ate the fish'?",options:["Fish was eaten by cat","Cat was eaten","Fish ate cat","Cat eats fish"],answer:"Fish was eaten by cat",hint:"Object becomes subject."},{q:"What is a conjunction?",options:["Naming word","Joining word","Action word","Describing word"],answer:"Joining word",hint:"And, but, or."}]}],computer:[{questions:[{q:"Brain of the computer?",options:["RAM","CPU","GPU","SSD"],answer:"CPU",hint:"Central Processing Unit."},{q:"Save shortcut? (Ctrl+?)",options:["P","C","S","V"],answer:"S",hint:"Stands for Save."}]},{questions:[{q:"What does a monitor do?",options:["Stores data","Shows images","Prints","Connects internet"],answer:"Shows images",hint:"The screen."},{q:"Purpose of a mouse?",options:["Type","Click and point","Print","Store files"],answer:"Click and point",hint:"Move on pad."}]},{questions:[{q:"OS stands for?",options:["Open Software","Operating System","Output Signal","Optical Storage"],answer:"Operating System",hint:"Windows, macOS."},{q:"RAM stands for?",options:["Read Access Memory","Random Access Memory","Run All Memory","Real Active Memory"],answer:"Random Access Memory",hint:"Temporary storage."}]},{questions:[{q:"What is a URL?",options:["Password","Web address","Virus","Browser"],answer:"Web address",hint:"https://..."},{q:"What does a browser do?",options:["Writes code","Displays web pages","Manages files","Edits photos"],answer:"Displays web pages",hint:"Chrome, Firefox."}]},{questions:[{q:"What is an IP address?",options:["Password","Network identifier","Virus","Browser"],answer:"Network identifier",hint:"Identifies device."},{q:"HTTP stands for?",options:["HyperText Transfer Protocol","High Tech Transfer","Home Tool Transfer","HyperText Transmission"],answer:"HyperText Transfer Protocol",hint:"Web communication."}]},{questions:[{q:"What is an algorithm?",options:["Computer part","Step-by-step procedure","Data type","Virus"],answer:"Step-by-step procedure",hint:"Like a recipe."},{q:"Binary 101 in decimal?",options:["3","4","5","6"],answer:"5",hint:"4+0+1=5."}]}]};
+const emojiBank=[{emojis:"\ud83c\udf27\ufe0f \u2602\ufe0f",answer:"Rainy day",options:["Rainy day","Sunny day","Snow day"]},{emojis:"\ud83d\udcda \u270f\ufe0f",answer:"Study",options:["Play","Study","Read"]}];
+const lookBank=[{name:"Pen",icon:"\ud83d\udc8a"},{name:"Book",icon:"\ud83d\udcd6"},{name:"Eraser",icon:"\ud83e\uddf1"},{name:"Ruler",icon:"\ud83d\udccf"},{name:"Globe",icon:"\ud83c\udf0d"},{name:"Clock",icon:"\u231b"}];
+
+let _ac=null;const getAC=()=>{if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();return _ac};
+const pt=(f,d,t,v)=>{try{const c=getAC(),o=c.createOscillator(),g=c.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,c.currentTime);g.gain.setValueAtTime(v||.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime);o.stop(c.currentTime+d)}catch(e){}};
+const sfx={correct:()=>{pt(523,.12);setTimeout(()=>pt(659,.12),100);setTimeout(()=>pt(784,.2),200)},wrong:()=>pt(200,.3,'sawtooth',.08),rescue:()=>{pt(440,.1);setTimeout(()=>pt(554,.1),80);setTimeout(()=>pt(659,.15),160)},win:()=>{pt(523,.1);setTimeout(()=>pt(659,.1),120);setTimeout(()=>pt(784,.1),240);setTimeout(()=>pt(1047,.3),360)},click:()=>pt(600,.06,'sine',.06),tick:()=>pt(800,.04,'sine',.04),warp:()=>{pt(200,1.5,'sine',.15);setTimeout(()=>pt(400,1,'sine',.1),200);setTimeout(()=>pt(800,.8,'sine',.15),500)}};
+
+const GC=createContext();
+const GP=({children})=>{
+    const[user,setUser]=useState(null),[screen,setScreen]=useState("login"),[currentRoom,setCurrentRoom]=useState(null),[currentLevel,setCurrentLevel]=useState(0);
+    const[scores,setScores]=useState({math:0,science:0,english:0,computer:0});
+    const[stats,setStats]=useState({math:{c:0,a:0},science:{c:0,a:0},english:{c:0,a:0},computer:{c:0,a:0}});
+    const[progress,setProgress]=useState({math:[0,0,0,0,0,0],science:[0,0,0,0,0,0],english:[0,0,0,0,0,0],computer:[0,0,0,0,0,0]});
+    const[quizResult,setQuizResult]=useState(null);
+    const addScore=(s,n)=>setScores(p=>({...p,[s]:p[s]+n}));
+    const addStat=(s,ok)=>setStats(p=>({...p,[s]:{c:p[s].c+(ok?1:0),a:p[s].a+1}}));
+    const setStars=(ch,lv,st)=>setProgress(p=>{const n=[...p[ch]];n[lv]=Math.max(n[lv],st);return{...p,[ch]:n}});
+    return<GC.Provider value={{user,setUser,screen,setScreen,currentRoom,setCurrentRoom,currentLevel,setCurrentLevel,scores,addScore,stats,addStat,progress,setStars,quizResult,setQuizResult}}>{children}</GC.Provider>;
+};
+
+const MapPlanet=({chamber,idx,stars,unlocked,onClick})=>{
+    const cfg=roomConfig[chamber];
+    const sz=[60,66,74,80,88,96][idx],isBlob=idx>=4,hasRing=idx===2||idx===3||idx===5,hasMoon=idx===5;
+    const grad=gradMap[chamber][idx],tex=texMap[chamber],tSize=texSize[chamber],glow=[14,16,22,26,32,40][idx];
+    const planetShadow=`0 0 ${glow}px ${cfg.accent}99, 0 0 ${glow*2.5}px ${cfg.accent}44, 0 0 ${glow*4}px ${cfg.accent}15, inset -8px -8px 16px rgba(0,0,0,.4), inset 4px 4px 10px rgba(255,255,255,.15)`;
+    return(
+        <div className="absolute" style={{left:planetPos[idx].x+'%',top:planetPos[idx].y+'%',transform:'translate(-50%,-50%)',zIndex:10}} onClick={unlocked?onClick:undefined}>
+            <div className={"planet-float "+(unlocked?"planet-click":"opacity-30 cursor-not-allowed")} style={{animationDelay:(idx*0.7)+'s'}}>
+                <div className="relative flex items-center justify-center" style={{width:sz,height:sz}}>
+                    <div className={isBlob?"hard-blob p-body":"p-body"} style={{width:'100%',height:'100%',borderRadius:isBlob?'inherit':'50%',background:grad,boxShadow:planetShadow,transition:'all .3s',position:'relative',overflow:'hidden'}}>
+                        <div style={{position:'absolute',inset:0,borderRadius:'inherit',background:tex,backgroundSize:tSize,opacity:.7,pointerEvents:'none'}}/>
+                        {craterMap[idx].map((c,ci)=><div key={ci} style={{position:'absolute',top:c.t+'%',left:c.l+'%',width:c.s+'%',height:c.s+'%',transform:'translate(-50%,-50%)',borderRadius:'50%',background:'radial-gradient(circle at 65% 65%, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.1) 60%, transparent 100%)',boxShadow:'inset -1px -1px 2px rgba(255,255,255,0.2)',pointerEvents:'none'}}/>)}
+                        {idx%3===1&&<div style={{position:'absolute',top:'55%',left:'15%',width:'40%',height:'20%',borderRadius:'50%',background:'radial-gradient(ellipse, rgba(255,255,255,0.25), transparent)',filter:'blur(4px)',transform:'translateY(-50%)'}}/>}
+                        <div style={{position:'absolute',top:'8%',left:'15%',width:'40%',height:'25%',borderRadius:'50%',background:'radial-gradient(ellipse, rgba(255,255,255,0.5), transparent)',filter:'blur(5px)',pointerEvents:'none'}}/>
+                    </div>
+                    {hasRing&&<div style={{position:'absolute',top:'50%',left:'50%',width:sz*1.5,height:sz*.38,border:(idx>=4?3:2)+'px solid '+cfg.accent+'66',borderRadius:'50%',transform:'translate(-50%,-50%) rotateX(75deg) rotateZ('+(idx===5?-15:idx===3?10:0)+'deg)',pointerEvents:'none'}}/>}
+                    {hasMoon&&<div className="orbit-moon" style={{width:10,height:10,background:'#fef9c3',boxShadow:'0 0 8px #fef9c3',animationDuration:'5s'}}/>}
+                    {!unlocked&&<div className="absolute inset-0 flex items-center justify-center rounded-full" style={{background:'rgba(0,0,0,.55)'}}><i className="fa-solid fa-lock text-white"/></div>}
+                </div>
+                <div className="text-center mt-2">
+                    <div className="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black" style={{background:cfg.accent,color:'#000'}}>{idx+1}</div>
+                    <div className="flex justify-center gap-0.5 mt-1">{[1,2,3].map(s=><i key={s} className="fa-solid fa-star" style={{fontSize:10,color:stars>=s?'#fbbf24':'#374151'}}/>)}</div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const getCurvedPath = (p1, p2) => {
+    const dx = p2.x - p1.x;
+    const cpx1 = p1.x + dx * 0.5;
+    const cpy1 = p1.y;
+    const cpx2 = p2.x - dx * 0.5;
+    const cpy2 = p2.y;
+    return `M ${p1.x} ${p1.y} C ${cpx1} ${cpy1}, ${cpx2} ${cpy2}, ${p2.x} ${p2.y}`;
+};
+
+const LevelMap=()=>{
+    const{setScreen,currentRoom,setCurrentRoom,setCurrentLevel,progress}=useContext(GC);
+    const cfg=roomConfig[currentRoom],stars=progress[currentRoom];
+    const bgGrad={math:'linear-gradient(90deg,#020a14,#041e2e,#020a14)',science:'linear-gradient(90deg,#020e04,#042810,#020e04)',english:'linear-gradient(90deg,#0e0804,#281a0a,#0e0804)',computer:'linear-gradient(90deg,#0e0408,#280a10,#0e0404)'};
+    const sel=(i)=>{sfx.click();setCurrentLevel(i);setScreen("room")};
+
+    const allComplete=stars.every(s=>s>0);
+    const[bhPhase,setBhPhase]=useState('idle');
+    const warpInitiated=useRef(false);
+    const scrollRef=useRef(null);
+
+    useEffect(()=>{warpInitiated.current=false;setBhPhase('idle');},[currentRoom]);
+
+    useEffect(()=>{
+        if(!scrollRef.current)return;
+        const firstIncomplete=stars.findIndex(s=>s===0);
+        const targetIdx=firstIncomplete===-1?5:Math.max(0,firstIncomplete);
+        const target=planetPos[targetIdx];
+        const container=scrollRef.current;
+        const totalScroll=container.scrollWidth-container.clientWidth;
+        const scrollTarget=Math.max(0,(target.x/100)*totalScroll-container.clientWidth*0.35);
+        container.scrollTo({left:scrollTarget,behavior:'smooth'});
+    },[]);
+
+    useEffect(()=>{
+        if(allComplete&&!warpInitiated.current){
+            warpInitiated.current=true;
+            const t1=setTimeout(()=>setBhPhase('forming'),1200);
+            const t2=setTimeout(()=>{sfx.warp();setBhPhase('sucking');},2800);
+            const t3=setTimeout(()=>setBhPhase('warping'),4000);
+            const t4=setTimeout(()=>{
+                const nextChamber=nextChamberMap[currentRoom];
+                if(nextChamber){setCurrentRoom(nextChamber);setCurrentLevel(0);}
+                else{setScreen("chambers");}
+            },5200);
+            return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);clearTimeout(t4);};
+        }
+    },[allComplete,currentRoom]);
+
+    const astroIdx=stars.findIndex(s=>s===0)===-1?5:stars.findIndex(s=>s===0);
+    const astroTarget=planetPos[astroIdx];
+    const[astroPos,setAstroPos]=useState(()=>planetPos[Math.max(0,astroIdx-1)]);
+    useEffect(()=>{const t=setTimeout(()=>setAstroPos(astroTarget),120);return()=>clearTimeout(t)},[astroTarget.x,astroTarget.y]);
+
+    const mapStars=useRef(null);
+    if(!mapStars.current){mapStars.current=[];for(let i=0;i<100;i++)mapStars.current.push({l:Math.random()*100,t:Math.random()*100,d:Math.random()*3,w:1+Math.random()*1.5})}
+
+    return(
+        <div className="fixed inset-0 screen-enter" style={{zIndex:50}}>
+            {bhPhase==='warping'&&<div className="warp-overlay"/>}
+            <div ref={scrollRef} className="horizontal-scroll w-full h-full overflow-x-auto overflow-y-hidden relative" style={{background:bgGrad[currentRoom]}}>
+                <div style={{position:'absolute',inset:0,overflow:'hidden',pointerEvents:'none'}}>
+                    {mapStars.current.map((s,i)=><div key={i} className="map-star" style={{left:s.l+'%',top:s.t+'%',animationDelay:s.d+'s',width:s.w,height:s.w}}/>)}
+                </div>
+                <div className="shooting-star" style={{top:'15%',left:'5%',width:'80px',animationDelay:'0s'}}/>
+                <div className="shooting-star" style={{top:'45%',left:'50%',width:'60px',animationDelay:'2.5s'}}/>
+                <div className="shooting-star" style={{top:'70%',left:'80%',width:'70px',animationDelay:'4s'}}/>
+                <div style={{position:'absolute',top:'30%',left:'20%',width:220,height:220,borderRadius:'50%',background:cfg.accent,filter:'blur(100px)',opacity:.04,pointerEvents:'none'}}/>
+                <div style={{position:'absolute',top:'50%',left:'65%',width:180,height:180,borderRadius:'50%',background:cfg.accent,filter:'blur(80px)',opacity:.03,pointerEvents:'none'}}/>
+                
+                <div className="relative" style={{minWidth:1100,height:'100%'}}>
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none',zIndex:5}}>
+                        {planetPos.slice(0,-1).map((p,i)=>{
+                            const n=planetPos[i+1];
+                            const pathD = getCurvedPath(p, n);
+                            return <path key={i} d={pathD} fill="none" stroke={stars[i]>0?cfg.accent+'88':cfg.accent+'22'} strokeWidth="0.4" strokeDasharray="1.5 1.5"/>
+                        })}
+                    </svg>
+                    {planetPos.map((_,i)=>{const unlocked=i===0||(i>0&&stars[i-1]>0);return <MapPlanet key={i} chamber={currentRoom} idx={i} stars={stars[i]} unlocked={unlocked} onClick={()=>sel(i)}/>})}
+
+                    <div className="absolute" style={{left:astroPos.x+'%',top:astroPos.y+'%',transition:bhPhase==='idle'?'left 1.5s cubic-bezier(0.34,1.56,0.64,1), top 1.5s cubic-bezier(0.34,1.56,0.64,1)':'none',zIndex:8}}>
+                        
+                        {/* ===== ENHANCED BLACK HOLE ===== */}
+                        {bhPhase!=='idle'&&(
+                            <div style={{position:'absolute', bottom:'100%', left:'50%', transform:'translateX(-50%)', zIndex:20, pointerEvents:'none'}}>
+                                <div className={bhPhase==='forming'?'bh-form':''} style={{display:'flex',alignItems:'center',justifyContent:'center',position:'relative',width:240,height:240}}>
+                                    
+                                    {/* Outer Space Distortion / Gravitational Lensing */}
+                                    <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:300,height:300,borderRadius:'50%',background:'radial-gradient(circle, rgba(0,0,0,0.9) 15%, transparent 70%)',boxShadow:'0 0 60px 30px rgba(0,0,0,0.9)',zIndex:1}}/>
+                                    
+                                    {/* Accretion Disk (Swirling Matter) */}
+                                    <div className="bh-spin" style={{width:220,height:220,borderRadius:'50%',background:`conic-gradient(from 0deg, transparent 0%, ${cfg.accent}dd 15%, transparent 30%, ${cfg.accent}88 45%, transparent 60%, ${cfg.accent}aa 75%, transparent 100%)`,filter:'blur(6px)',boxShadow:`0 0 40px 10px ${cfg.accent}55, 0 0 80px 20px ${cfg.accent}33`,position:'relative',zIndex:2,animationDuration:bhPhase==='sucking'?'0.4s':'1s'}}/>
+                                    
+                                    {/* Inner Core (Event Horizon) */}
+                                    <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:100,height:100,borderRadius:'50%',background:'radial-gradient(circle, #000 60%, #111)',boxShadow:'0 0 40px 15px #000, 0 0 80px 40px rgba(0,0,0,1)',zIndex:3}}/>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className={bhPhase==='sucking'?"astro-suck":"astro-inner"} style={{fontSize:36,position:'relative',zIndex:bhPhase==='idle'?1:20}}>
+                            <i className="fa-solid fa-user-astronaut" style={{color:'#e2e8f0',filter:'drop-shadow(0 0 12px rgba(255,255,255,.4))'}}/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="fixed top-0 left-0 right-0 p-4 flex justify-between items-center" style={{zIndex:60,background:'linear-gradient(180deg,rgba(0,0,0,.85),transparent)'}}>
+                <button onClick={()=>{sfx.click();setScreen("chambers")}} className="px-4 py-2 rounded-lg text-sm font-bold" style={{background:'rgba(255,255,255,.1)',color:'#fff',border:'1px solid rgba(255,255,255,.15)'}}><i className="fa-solid fa-arrow-left mr-2"/>Chambers</button>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-lg" style={{background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.15)'}}><i className={"fa-solid "+cfg.icon} style={{color:cfg.accent}}/><span className="font-bold text-sm" style={{color:cfg.accent}}>{cfg.name}</span></div>
+                <div className="px-4 py-2 rounded-lg text-sm font-bold" style={{background:'rgba(255,255,255,.1)',color:'#fbbf24',border:'1px solid rgba(255,255,255,.15)'}}><i className="fa-solid fa-star mr-1"/>{stars.filter(s=>s>0).length}/6</div>
+            </div>
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold" style={{zIndex:60,background:'rgba(0,0,0,.6)',color:'var(--muted)',border:'1px solid var(--border)'}}>
+                <i className="fa-solid fa-arrows-left-right"/>&nbsp;Scroll to explore&nbsp;<i className="fa-solid fa-arrows-left-right"/>
+            </div>
+        </div>
+    );
+};
+
+const Login=()=>{
+    const{setUser,setScreen}=useContext(GC);const[name,setName]=useState("");
+    const go=()=>{const n=name.trim();if(n){sfx.click();setUser(n);setScreen("chambers")}};
+    return(<div className="flex flex-col items-center justify-center min-h-screen px-4 screen-enter">
+        <div className="relative mb-10"><div className="w-32 h-32 rounded-2xl flex items-center justify-center float-icon" style={{background:'linear-gradient(135deg,rgba(0,229,160,.1),rgba(0,229,160,.02))',border:'1.5px solid rgba(0,229,160,.3)',boxShadow:'0 0 60px rgba(0,229,160,.1)'}}><i className="fa-solid fa-school text-5xl" style={{color:'var(--accent)'}}/></div><div className="absolute -top-2 -right-2 w-5 h-5 rounded-full" style={{background:'var(--accent)'}}><div className="w-5 h-5 rounded-full ping-dot" style={{background:'var(--accent)'}}/></div></div>
+        <h1 className="font-pixel text-2xl sm:text-5xl font-bold mb-4 glitch text-center" data-text="ESCAPE THE LOST SCHOOL">ESCAPE THE LOST SCHOOL</h1>
+        <p className="text-base sm:text-lg mb-12 text-center max-w-md" style={{color:'var(--muted)'}}>Knowledge is the key. Reclaim what was lost.</p>
+        <div className="flex flex-col items-center gap-5 w-full max-w-xs">
+            <input type="text" value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} placeholder="Enter Student Name" className="w-full p-4 rounded-xl text-center text-white border focus:outline-none" style={{background:'var(--card)',borderColor:'var(--border)'}} maxLength={20}/>
+            <button onClick={go} className="glow-btn w-full px-8 py-4 rounded-xl font-bold text-lg disabled:opacity-30" style={{background:'var(--accent)',color:'var(--bg)'}} disabled={!name.trim()}>Enter the Chamber</button>
+        </div></div>);
+};
+
+const ChamberSelect=()=>{
+    const{user,setUser,setScreen,setCurrentRoom,scores,stats,progress}=useContext(GC);
+    const total=Object.values(scores).reduce((a,b)=>a+b,0);
+    const hp=s=>stats[s].a?Math.round(stats[s].c/stats[s].a*100):0;
+    const hc=s=>{const r=stats[s].a?stats[s].c/stats[s].a:0;return r>=.7?"#34d399":r>=.4?"#fbbf24":"#f43f5e"};
+    const enter=id=>{sfx.click();setCurrentRoom(id);setScreen("levels")};
+    return(<div className="p-6 sm:p-8 max-w-6xl mx-auto screen-enter">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+            <div><h2 className="text-3xl font-bold">Welcome, <span style={{color:'var(--accent)'}}>{user}</span></h2><p className="mt-1" style={{color:'var(--muted)'}}>Select a chamber.</p></div>
+            <div className="flex items-center gap-3">
+                <div className="px-5 py-3 rounded-xl" style={{background:'var(--card)',border:'1px solid var(--border)'}}><p className="text-xs uppercase tracking-wider mb-1" style={{color:'var(--muted)'}}>Total</p><p className="text-2xl font-black" style={{color:'var(--accent)'}}>{total}</p></div>
+                <button onClick={()=>{sfx.click();setUser(null);setScreen("login")}} className="px-4 py-3 rounded-xl text-sm font-bold" style={{background:'rgba(244,63,94,.08)',border:'1px solid rgba(244,63,94,.3)',color:'#f43f5e'}}><i className="fa-solid fa-right-from-bracket mr-2"/>Logout</button>
+            </div>
+        </div>
+        <div className="p-5 rounded-2xl mb-8" style={{background:'var(--card)',border:'1px solid var(--border)'}}>
+            <h3 className="text-sm font-bold mb-4 uppercase tracking-widest" style={{color:'var(--muted)'}}><i className="fa-solid fa-fire mr-2" style={{color:'#f97316'}}/>Heat Map</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {Object.keys(roomConfig).map(id=>{const c=roomConfig[id];const p=hp(id);const cl=progress[id].filter(s=>s>0).length;return(
+                    <div key={id} className="p-3 rounded-xl" style={{background:'var(--bg)'}}>
+                        <div className="flex items-center justify-between mb-2"><span className="font-bold text-sm capitalize" style={{color:c.accent}}>{id}</span><span className="text-xs font-semibold" style={{color:'var(--muted)'}}>{p}%</span></div>
+                        <div className="w-full h-2 rounded-full overflow-hidden" style={{background:'#1e293b'}}><div className="h-full rounded-full" style={{width:p+'%',background:hc(id),transition:'all .7s'}}/></div>
+                        <p className="text-right text-xs mt-1.5 font-semibold" style={{color:'var(--muted)'}}>{cl}/6 &middot; {scores[id]}pts</p>
+                    </div>);})}
+            </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 stagger">
+            {Object.keys(roomConfig).map(id=>{const c=roomConfig[id];const cl=progress[id].filter(s=>s>0).length;const ts=progress[id].reduce((a,b)=>a+b,0);return(
+                <div key={id} onClick={()=>enter(id)} className="chamber-card p-8 rounded-2xl cursor-pointer group" style={{background:'var(--card)',border:'1.5px solid '+c.accent+'33'}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')enter(id)}}>
+                    <div className="flex items-center gap-4 mb-5"><div className="w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style={{background:c.accent+'12'}}><i className={"fa-solid "+c.icon+" text-2xl"} style={{color:c.accent}}/></div><div><h3 className="text-2xl font-bold" style={{color:c.accent}}>{c.name}</h3><p className="text-sm" style={{color:'var(--muted)'}}>6 orbital levels</p></div></div>
+                    <div className="flex items-center justify-between"><div className="flex items-center gap-2"><i className="fa-solid fa-star text-sm" style={{color:'#fbbf24'}}/><span className="text-sm font-bold" style={{color:'#fbbf24'}}>{ts}/18</span><span className="text-xs" style={{color:'var(--muted)'}}>({cl}/6)</span></div><i className="fa-solid fa-arrow-right text-sm group-hover:translate-x-1 transition-transform" style={{color:c.accent}}/></div>
+                </div>);})}
+        </div>
+    </div>);
+};
+
+const BrainBreak=()=>{
+    const{setScreen}=useContext(GC);const[mode,setMode]=useState("emoji");
+    const[ce,setCe]=useState(()=>emojiBank[~~(Math.random()*emojiBank.length)]);
+    const[msg,setMsg]=useState("");const[sc,setSc]=useState(0);
+    const[lPh,setLPh]=useState("idle"),[lC,setLC]=useState([]),[lO,setLO]=useState([]),[lS,setLS]=useState([]),[lT,setLT]=useState(5),[lSc,setLSc]=useState(0);
+    useEffect(()=>{if(mode!=="look"||lPh!=="showing"||lT<=0){if(lT<=0&&lPh==="showing")setLPh("answering");return}sfx.tick();const t=setTimeout(()=>setLT(p=>p-1),1000);return()=>clearTimeout(t)},[lT,lPh,mode]);
+    const startLR=()=>{const sh=[...lookBank].sort(()=>.5-Math.random());const c=sh.slice(0,3);setLC(c);setLO([...c,...sh.slice(3,6)].sort(()=>.5-Math.random()));setLS([]);setLT(5);setLPh("showing")};
+    const guess=opt=>{if(msg)return;if(opt.toLowerCase()===ce.answer.toLowerCase()){sfx.correct();setMsg("correct");setSc(s=>s+1);setTimeout(()=>{let n;do{n=emojiBank[~~(Math.random()*emojiBank.length)]}while(n.answer===ce.answer);setCe(n);setMsg("")},1200)}else{sfx.wrong();setMsg("wrong");setTimeout(()=>setMsg(""),1000)}};
+    const checkL=()=>{if(!lS.length)return;const ok=lS.length===lC.length&&lC.every(c=>lS.includes(c.name));ok?(sfx.correct(),setLSc(s=>s+1)):sfx.wrong();setLPh("feedback")};
+    return(<div className="min-h-screen flex items-center justify-center p-4"><div className="max-w-lg w-full text-center rounded-3xl relative overflow-hidden scale-in" style={{background:'var(--card)',border:'1px solid rgba(249,115,22,.2)'}}>
+        <div className="relative z-10 p-8"><h2 className="font-pixel text-2xl font-bold mb-6" style={{background:'linear-gradient(to right,#fb923c,#f472b6)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}}>Brain Break!</h2>
+        {mode==="emoji"?<div className="fade-in"><p className="mb-6 text-sm font-semibold" style={{color:'var(--muted)'}}>Score: {sc}</p><div className="text-7xl mb-8 py-4">{ce.emojis}</div><p className="text-lg text-white font-bold mb-6">What does this mean?</p><div className="grid grid-cols-3 gap-3 mb-6">{ce.options.map(o=><button key={o} onClick={()=>guess(o)} className="option-btn p-4 rounded-xl text-base font-bold" style={{background:'var(--bg)',border:'1px solid var(--border)'}}>{o}</button>)}</div>{msg==="correct"&&<p className="font-bold text-lg" style={{color:'#34d399'}}><i className="fa-solid fa-check mr-2"/>Correct!</p>}{msg==="wrong"&&<p className="font-bold text-lg" style={{color:'#f43f5e'}}><i className="fa-solid fa-xmark mr-2"/>Try again!</p>}</div>
+        :<div className="fade-in"><p className="mb-6 text-sm font-semibold" style={{color:'var(--muted)'}}>Score: {lSc}</p>
+        {lPh==="idle"&&<div className="py-8"><p className="text-lg mb-6">Memorize!</p><button onClick={startLR} className="px-6 py-3 rounded-xl font-bold" style={{background:'var(--accent)',color:'var(--bg)'}}>Start</button></div>}
+        {lPh==="showing"&&<div><p className="text-xl font-bold mb-4" style={{color:'#fbbf24'}}>Memorize!</p><div className="text-6xl font-black mb-6 memorize-pulse" style={{color:'#fb923c'}}>{lT}</div><div className="flex flex-wrap justify-center gap-3 mb-6">{lC.map(it=><div key={it.name} className="w-24 p-3 rounded-xl text-center memory-card-glow" style={{background:'rgba(249,115,22,.08)',border:'1px solid rgba(249,115,22,.25)'}}><div className="text-3xl mb-1">{it.icon}</div><div className="text-sm font-bold" style={{color:'#fb923c'}}>{it.name}</div></div>)}</div></div>}
+        {lPh==="answering"&&<div><p className="text-xl font-bold mb-6 text-white">What did you see?</p><div className="grid grid-cols-3 gap-3 mb-6">{lO.map(it=>{const sel=lS.includes(it.name);return <button key={it.name} onClick={()=>setLS(p=>p.includes(it.name)?p.filter(x=>x!==it.name):[...p,it.name])} className="p-4 rounded-xl font-bold transition" style={{background:sel?'rgba(0,229,160,.12)':'var(--bg)',border:sel?'2px solid var(--accent)':'1px solid var(--border)',color:sel?'#00e5a0':'#e2e8f0'}}><div className="text-2xl mb-1">{it.icon}</div><div className="text-xs">{it.name}</div></button>})}</div><button onClick={checkL} className="px-6 py-3 rounded-xl font-bold disabled:opacity-30" style={{background:'var(--accent)',color:'var(--bg)'}} disabled={!lS.length}>Check</button></div>}
+        {lPh==="feedback"&&<div className="scale-in"><div className="grid grid-cols-3 gap-3 mb-6">{lO.map(it=>{const wasC=lC.some(c=>c.name===it.name),wasS=lS.includes(it.name);let b="var(--border)",bg="var(--bg)",c="#e2e8f0";if(wasC&&wasS){b="#34d399";bg="rgba(16,185,129,.08)";c="#34d399"}else if(wasC&&!wasS){b="#fbbf24";bg="rgba(251,191,36,.08)";c="#fbbf24"}else if(!wasC&&wasS){b="#f43f5e";bg="rgba(244,63,94,.08)";c="#f43f5e"}return <div key={it.name} className="p-4 rounded-xl font-bold" style={{background:bg,border:'2px solid '+b,color:c}}><div className="text-2xl mb-1">{it.icon}</div><div className="text-xs">{it.name}</div></div>})}</div><button onClick={startLR} className="px-6 py-3 rounded-xl font-bold" style={{background:'var(--accent)',color:'var(--bg)'}}>Next</button></div>}
+        </div>}
+        <div className="flex justify-center gap-3 mt-6">
+            <button onClick={()=>setMode("emoji")} className="px-4 py-2 rounded-lg text-sm font-bold" style={{background:mode==="emoji"?"rgba(249,115,22,.15)":"transparent",color:mode==="emoji"?"#fb923c":"var(--muted)",border:"1px solid "+(mode==="emoji"?"rgba(249,115,22,.4)":"var(--border)")}}>Emoji</button>
+            <button onClick={()=>{setMode("look");if(lPh==="idle")startLR()}} className="px-4 py-2 rounded-lg text-sm font-bold" style={{background:mode==="look"?"rgba(249,115,22,.15)":"transparent",color:mode==="look"?"#fb923c":"var(--muted)",border:"1px solid "+(mode==="look"?"rgba(249,115,22,.4)":"var(--border)")}}>Look</button>
+            <button onClick={()=>{sfx.click();setScreen("room")}} className="px-4 py-2 rounded-lg text-sm font-bold underline" style={{color:'var(--muted)'}}>Back</button>
+        </div></div></div></div>);
+};
+
+const QuizEngine=()=>{
+    const{currentRoom,currentLevel,addScore,addStat,setScreen,setQuizResult,setStars}=useContext(GC);
+    const isMath=currentRoom==="math",cfg=roomConfig[currentRoom],lcfg=levelConfigs[currentLevel],maxT=lcfg.time;
+    const lvData=Q[currentRoom][currentLevel],totalQ=isMath?3:lvData.questions.length;
+    const[step,setStep]=useState(1),[qI,setQI]=useState(0),[hist,setHist]=useState([]),[done,setDone]=useState(false);
+    const[hintR,setHR]=useState(false),[rescue,setRescue]=useState(false),[selA,setSelA]=useState(null),[fb,setFB]=useState(false);
+    const[tl,setTL]=useState(maxT),[tOut,setTOut]=useState(false),[fk,setFk]=useState(0),[shk,setShk]=useState(false);
+    const curQ=isMath?lvData.round[['decode','logic','unscramble'][step-1]]:lvData.questions[qI];
+    const stepL=isMath?['Decode','Logic','Unscramble'][step-1]:'';
+    useEffect(()=>{setTL(maxT);setTOut(false);setHR(false);setSelA(null);setFB(false);setShk(false)},[step,qI]);
+    useEffect(()=>{if(tOut||rescue||done||fb||tl<=0)return;const t=setTimeout(()=>setTL(p=>p-1),1000);return()=>clearTimeout(t)},[tl,tOut,rescue,done,fb]);
+    useEffect(()=>{if(tl<=0&&!tOut&&!fb&&!rescue){sfx.wrong();setTOut(true)}},[tl,tOut,fb,rescue]);
+    useEffect(()=>{if(!tOut)return;addStat(currentRoom,false);setHist(p=>[...p,{q:(stepL?stepL+": ":"")+curQ.q,given:"(timed out)",correct:curQ.answer,isCorrect:false}]);const t=setTimeout(nextQ,2000);return()=>clearTimeout(t)},[tOut]);
+    const nextQ=()=>{if(isMath){if(step<3){setStep(step+1);setFk(k=>k+1);setRescue(false);setHR(false);setSelA(null);setFB(false);setTOut(false);setShk(false)}else setDone(true)}else{if(qI<totalQ-1){setQI(qI+1);setFk(k=>k+1);setRescue(false);setHR(false);setSelA(null);setFB(false);setTOut(false);setShk(false)}else setDone(true)}};
+    const handleClick=opt=>{if(rescue||tOut||fb)return;const ok=opt.toLowerCase()===curQ.answer.toLowerCase();addStat(currentRoom,ok);setSelA(opt);setFB(true);setHist(p=>[...p,{q:(stepL?stepL+": ":"")+curQ.q,given:opt,correct:curQ.answer,isCorrect:ok}]);if(ok){sfx.correct();setTimeout(nextQ,900)}else{sfx.wrong();setShk(true);if(!hintR)setHR(true);setTimeout(()=>{setFB(false);setSelA(null);setShk(false)},800)}};
+    const finish=()=>{sfx.win();addScore(currentRoom,lcfg.points);const cc=hist.filter(h=>h.isCorrect).length;const eff=hist.length?Math.round(cc/hist.length*100):0;const st=eff>=80?3:eff>=50?2:hist.length>0?1:0;setStars(currentRoom,currentLevel,st);setQuizResult({chamber:currentRoom,level:currentLevel,difficulty:lcfg.diff,chapter:"Level "+(currentLevel+1),totalAttempts:hist.length,stars:st,history:hist});setScreen("report")};
+    const tp=(tl/maxT)*100,tc=tl<=maxT*.33?'#f43f5e':tl<=maxT*.66?'#fbbf24':'#34d399';
+    if(done)return(<div className="text-center py-16 rounded-2xl relative overflow-hidden scale-in" style={{background:'var(--card)',border:'1px solid rgba(16,185,129,.25)'}}><div className="absolute inset-0 pointer-events-none" style={{background:'linear-gradient(135deg,rgba(6,78,59,.12),transparent)'}}/><div className="relative z-10"><div className="w-24 h-24 mx-auto rounded-2xl flex items-center justify-center mb-6" style={{background:'rgba(16,185,129,.08)'}}><i className="fa-solid fa-power-off text-4xl" style={{color:'#34d399'}}/></div><h2 className="text-4xl font-bold mb-4" style={{color:'#34d399'}}>Level Cleared!</h2><p className="text-xl mb-2">Planet <span className="font-bold" style={{color:cfg.accent}}>{currentLevel+1}</span> restored!</p><p className="text-lg mb-10 font-bold" style={{color:'var(--accent)'}}>+ {lcfg.points} points</p><button onClick={finish} className="glow-btn px-10 py-4 rounded-xl font-bold text-lg" style={{background:'var(--accent)',color:'var(--bg)'}}>View Report</button></div></div>);
+    return(<div className={"p-6 rounded-2xl relative overflow-hidden"+(shk?" shake":"")} style={{background:'var(--card)',border:'1px solid var(--border)'}}>
+        <div className="absolute inset-0 pointer-events-none" style={{background:'linear-gradient(135deg,'+cfg.accent+'06,transparent)'}}/>
+        <div className="relative z-10">
+            <div className="flex justify-between items-center mb-4">
+                <div><h3 className="text-xl sm:text-2xl font-bold capitalize" style={{color:cfg.accent}}><i className={"fa-solid "+cfg.icon+" mr-2"}/>{currentRoom}</h3><p className="text-sm" style={{color:'var(--muted)'}}>Level {currentLevel+1} &middot; <span className="capitalize" style={{color:lcfg.diff==='easy'?'#34d399':lcfg.diff==='medium'?'#fbbf24':'#f43f5e'}}>{lcfg.diff}</span></p></div>
+                <div className="text-right"><div className="text-3xl font-black tabular-nums" style={{color:tl<=maxT*.33?'#f43f5e':tl<=maxT*.66?'#fbbf24':'#fff'}}>{tl}</div><p className="text-xs" style={{color:'var(--muted)'}}>seconds</p></div>
+            </div>
+            <div className="w-full h-1.5 rounded-full mb-5 overflow-hidden" style={{background:'#1e293b'}}><div className="h-full rounded-full timer-bar" style={{width:tp+'%',background:tc}}/></div>
+            {isMath&&<div className="flex justify-center gap-3 mb-6">{["Decode","Logic","Unscramble"].map((s,i)=>{const a=step===i+1,d=step>i+1;return <div key={s} className="px-4 py-1.5 rounded-lg text-xs font-bold" style={d?{background:cfg.accent,color:'#fff'}:a?{border:'1px solid '+cfg.accent,color:cfg.accent,background:cfg.accent+'12'}:{color:'#4b5563',background:'#111827'}}>{d&&<i className="fa-solid fa-check mr-1"/>}{s}</div>})}</div>}
+            {!isMath&&totalQ>1&&<div className="flex justify-center gap-2 mb-6">{Array.from({length:totalQ},(_,i)=>{const a=qI===i,d=qI>i;return <div key={i} className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style={d?{background:cfg.accent,color:'#fff'}:a?{border:'2px solid '+cfg.accent,color:cfg.accent}:{background:'#1e2937',color:'#4b5563'}}>{d?<i className="fa-solid fa-check"/>:i+1}</div>})}</div>}
+            {tOut?<div className="p-8 rounded-xl text-center scale-in" style={{background:'rgba(127,29,29,.15)',border:'1px solid rgba(244,63,94,.25)'}}><i className="fa-solid fa-clock text-4xl mb-3" style={{color:'#f43f5e'}}/><h3 className="text-2xl font-bold mb-2" style={{color:'#f43f5e'}}>Time's Up!</h3><p style={{color:'#d1d5db'}}>Moving on...</p></div>
+            :rescue?<div className="p-6 rounded-xl text-center scale-in" style={{background:'rgba(127,29,29,.15)',border:'1px solid rgba(244,63,94,.25)'}}><i className="fa-solid fa-life-ring text-4xl mb-3" style={{color:'#f43f5e'}}/><h3 className="text-2xl font-bold mb-2" style={{color:'#f43f5e'}}>Rescue Used!</h3><p style={{color:'#d1d5db'}}>The answer was: <span className="font-bold text-white">{curQ.answer}</span></p></div>
+            :<div key={fk}>
+                <div className="mb-5">
+                    <p className="text-xl sm:text-2xl font-bold text-white mb-2">{curQ.q}</p>
+                    {hintR&&!rescue&&<div className="hint-slide mt-3 p-3 rounded-lg text-sm" style={{background:'rgba(251,191,36,.08)',border:'1px solid rgba(251,191,36,.2)',color:'#fbbf24'}}><i className="fa-solid fa-lightbulb mr-2"/>{curQ.hint}</div>}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    {curQ.options.map(opt=>{const isCorrect=opt.toLowerCase()===curQ.answer.toLowerCase();let style={background:'var(--bg)',border:'1px solid var(--border)'};if(fb&&selA===opt){style=isCorrect?{background:'rgba(16,185,129,.1)',border:'2px solid #34d399'}:{background:'rgba(244,63,94,.1)',border:'2px solid #f43f5e'}};return <button key={opt} onClick={()=>handleClick(opt)} disabled={fb||rescue||tOut} className="option-btn p-4 rounded-xl text-left font-bold" style={style}>{opt}</button>})}
+                </div>
+                {!rescue&&<button onClick={()=>{sfx.rescue();setRescue(true)}} className="pulse-rescue px-5 py-2.5 rounded-lg text-sm font-bold" style={{background:'rgba(244,63,94,.1)',border:'1px solid rgba(244,63,94,.4)',color:'#f43f5e'}}><i className="fa-solid fa-life-ring mr-2"/>Use Rescue</button>}
+            </div>}
+        </div>
+    </div>);
+};
+
+const Report=()=>{
+    const{quizResult,setScreen}=useContext(GC);
+    if(!quizResult)return null;
+    const{chamber,level,stars,history,difficulty,chapter}=quizResult;
+    const cfg=roomConfig[chamber];
+    const correct=history.filter(h=>h.isCorrect).length;
+    const total=history.length;
+    const pct=total?Math.round(correct/total*100):0;
+    return(<div className="min-h-screen flex items-center justify-center p-4 screen-enter">
+        <div className="max-w-lg w-full rounded-3xl p-8 text-center scale-in" style={{background:'var(--card)',border:'1px solid var(--border)'}}>
+            <div className="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center mb-4" style={{background:cfg.accent+'12'}}><i className={"fa-solid "+cfg.icon+" text-3xl"} style={{color:cfg.accent}}/></div>
+            <h2 className="text-3xl font-bold mb-1" style={{color:cfg.accent}}>{chapter} Complete</h2>
+            <p className="text-sm mb-6 capitalize" style={{color:'var(--muted)'}}>{cfg.name} &middot; {difficulty}</p>
+            <div className="flex justify-center gap-2 mb-6">{[1,2,3].map(s=><i key={s} className="fa-solid fa-star text-3xl" style={{color:stars>=s?'#fbbf24':'#374151',animation:stars>=s?'fi .5s ease forwards':'none',animationDelay:(s*0.2)+'s',opacity:stars>=s?1:0.4}}/>)}</div>
+            <div className="grid grid-cols-3 gap-3 mb-6">
+                <div className="p-3 rounded-xl" style={{background:'var(--bg)'}}><p className="text-2xl font-black" style={{color:'#34d399'}}>{correct}</p><p className="text-xs" style={{color:'var(--muted)'}}>Correct</p></div>
+                <div className="p-3 rounded-xl" style={{background:'var(--bg)'}}><p className="text-2xl font-black" style={{color:'#f43f5e'}}>{total-correct}</p><p className="text-xs" style={{color:'var(--muted)'}}>Wrong</p></div>
+                <div className="p-3 rounded-xl" style={{background:'var(--bg)'}}><p className="text-2xl font-black" style={{color:cfg.accent}}>{pct}%</p><p className="text-xs" style={{color:'var(--muted)'}}>Accuracy</p></div>
+            </div>
+            <div className="text-left mb-6 max-h-48 overflow-y-auto space-y-2">
+                {history.map((h,i)=>(<div key={i} className="p-3 rounded-lg flex items-start gap-2" style={{background:'var(--bg)'}}>
+                    <i className={h.isCorrect?"fa-solid fa-check-circle mt-0.5":"fa-solid fa-times-circle mt-0.5"} style={{color:h.isCorrect?'#34d399':'#f43f5e'}}/>
+                    <div className="flex-1 min-w-0"><p className="text-sm font-semibold truncate">{h.q}</p><p className="text-xs" style={{color:'var(--muted)'}}>You: <span style={{color:h.isCorrect?'#34d399':'#f43f5e'}}>{h.given}</span>{!h.isCorrect&&<> &middot; Answer: <span style={{color:'#34d399'}}>{h.correct}</span></>}</p></div>
+                </div>))}
+            </div>
+            <button onClick={()=>{sfx.click();setScreen("levels")}} className="glow-btn w-full px-8 py-4 rounded-xl font-bold text-lg" style={{background:'var(--accent)',color:'var(--bg)'}}>Back to Map</button>
+        </div>
+    </div>);
+};
+
+const Room=()=>{
+    const{currentRoom,currentLevel,setScreen}=useContext(GC);
+    const[view,setView]=useState("quiz");
+    const cfg=roomConfig[currentRoom];
+    return(<div className="min-h-screen p-4 sm:p-6 max-w-2xl mx-auto screen-enter">
+        <div className="flex justify-between items-center mb-6">
+            <button onClick={()=>{sfx.click();setScreen("levels")}} className="px-4 py-2 rounded-lg text-sm font-bold" style={{background:'rgba(255,255,255,.1)',color:'#fff',border:'1px solid rgba(255,255,255,.15)'}}><i className="fa-solid fa-arrow-left mr-2"/>Map</button>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-lg" style={{background:'rgba(255,255,255,.1)',border:'1px solid rgba(255,255,255,.15)'}}><i className={"fa-solid "+cfg.icon} style={{color:cfg.accent}}/><span className="font-bold text-sm" style={{color:cfg.accent}}>{cfg.name}</span></div>
+            <button onClick={()=>{sfx.click();setView(view==="quiz"?"break":"quiz")}} className="px-4 py-2 rounded-lg text-sm font-bold" style={{background:'rgba(249,115,22,.1)',border:'1px solid rgba(249,115,22,.3)',color:'#fb923c'}}><i className="fa-solid fa-brain mr-2"/>{view==="quiz"?"Break":"Quiz"}</button>
+        </div>
+        {view==="quiz"?<QuizEngine/>:<BrainBreak/>}
+    </div>);
+};
+
+const AppWrapper=()=>{
+    const{screen}=useContext(GC);
+    switch(screen){
+        case "login":return <Login/>;
+        case "chambers":return <ChamberSelect/>;
+        case "levels":return <LevelMap/>;
+        case "room":return <Room/>;
+        case "report":return <Report/>;
+        default:return <Login/>;
+    }
+};
+
+const Root=()=>{
+    return(<GP><AppWrapper/></GP>);
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
+    </script>
+</body>
+</html>
